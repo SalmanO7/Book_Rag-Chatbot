@@ -1,0 +1,155 @@
+openapi: 3.0.3
+info:
+  title: Chatbot RAG API
+  description: API for the chatbot with RAG functionality integrated with Docusaurus book
+  version: 1.0.0
+servers:
+  - url: https://your-backend-url.hf.space/api
+    description: Production server on Hugging Face
+  - url: http://localhost:8000/api
+    description: Development server
+
+paths:
+  /chat:
+    post:
+      summary: Send a message to the chatbot
+      description: Process user query and return response using RAG
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChatRequest'
+      responses:
+        '200':
+          description: Successful response from the chatbot
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChatResponse'
+        '400':
+          description: Bad request - invalid input
+        '500':
+          description: Internal server error
+      security:
+        - bearerAuth: []
+
+  /chat/history/{session_id}:
+    get:
+      summary: Get chat history for a session
+      parameters:
+        - name: session_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Chat history for the session
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ChatMessage'
+        '404':
+          description: Session not found
+        '500':
+          description: Internal server error
+      security:
+        - bearerAuth: []
+
+  /health:
+    get:
+      summary: Health check endpoint
+      responses:
+        '200':
+          description: Server is healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: "healthy"
+                  timestamp:
+                    type: string
+                    format: date-time
+
+components:
+  schemas:
+    ChatRequest:
+      type: object
+      required:
+        - message
+        - session_id
+      properties:
+        message:
+          type: string
+          description: The user's message/query
+          example: "What is the main concept of kinematics in robotics?"
+        session_id:
+          type: string
+          format: uuid
+          description: Unique identifier for the chat session
+          example: "a1b2c3d4-e5f6-7890-1234-567890abcdef"
+        selected_text:
+          type: string
+          description: Optional text selected by the user on the page
+          example: "Forward kinematics is the process of calculating the position of the end effector given the joint angles."
+        page_context:
+          type: string
+          description: Context of the page where query was made
+          example: "/docs/fundamentals/kinematics"
+
+    ChatResponse:
+      type: object
+      properties:
+        response:
+          type: string
+          description: The chatbot's response to the user's query
+          example: "Kinematics in robotics is the study of motion without considering the forces that cause it. It focuses on the relationship between joint angles and the position and orientation of the robot's end effector."
+        sources:
+          type: array
+          items:
+            type: string
+          description: List of sources used to generate the response
+          example: ["/docs/fundamentals/kinematics", "/docs/fundamentals/dynamics"]
+        confidence:
+          type: number
+          minimum: 0
+          maximum: 1
+          description: Confidence score of the response
+          example: 0.85
+        session_id:
+          type: string
+          format: uuid
+          description: The session ID
+          example: "a1b2c3d4-e5f6-7890-1234-567890abcdef"
+
+    ChatMessage:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Unique identifier for the message
+        role:
+          type: string
+          enum: [user, assistant]
+          description: The role of the message sender
+        content:
+          type: string
+          description: The content of the message
+        timestamp:
+          type: string
+          format: date-time
+          description: When the message was created
+
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

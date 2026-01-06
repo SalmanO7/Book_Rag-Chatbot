@@ -1,0 +1,96 @@
+# Dependencies
+node_modules/
+
+# Build directories
+.build/
+dist/
+build/
+.out/
+
+# Environment variables
+.env*
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Docusaurus
+.cache/
+.docusaurus/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Coverage
+coverage/
+.nyc_output/
+
+# Temporary files
+*.tmp
+*.temp
+
+# Python (for robotics code examples)
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+.venv/
+env.bak/
+venv.bak/
+
+# Jupyter notebooks
+.ipynb_checkpoints/
+
+# Simulation and robotics
+*.gazebo
+.gazebo/
+*.rviz
+*.urdf
+*.sdf
+*.stl
+*.obj
+*.dae
+
+# Build artifacts for robotics frameworks
+.deps/
+obj/
+
+# Data files that might be large
+*.bag
+*.bag.active
+*.tlog
+*.db3
+
+# Robot Operating System (ROS)
+*.log
+rosout.log
+*.cache
+build_isolated/
+devel_isolated/
+install_isolated/
+logs/
+
+# Hardware files
+*.step
+*.iges
+*.stp
+*.fcstd
+
+# Generated documentation
+api/
+docs/api/
